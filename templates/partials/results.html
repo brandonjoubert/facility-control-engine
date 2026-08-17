@@ -1,0 +1,188 @@
+<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
+    <div class="mb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-2xl font-semibold">{{ model.facility_type }}</h3>
+                <div class="text-sm mt-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium 
+                        {% if model.source == 'database' %}bg-emerald-900 text-emerald-300{% else %}bg-amber-900 text-amber-300{% endif %}">
+                        {{ model.source }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {% if model.primary_value_proposition %}
+        <div class="mt-3 p-3 bg-zinc-950 border border-emerald-900/50 rounded-xl">
+            <div class="text-xs uppercase tracking-wider text-emerald-400 font-medium mb-1">Primary Value Proposition</div>
+            <div class="text-emerald-300 leading-snug font-medium">{{ model.primary_value_proposition }}</div>
+        </div>
+        {% endif %}
+
+        {% if model.critical_zones or model.critical_assets %}
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% if model.critical_zones %}
+            <div class="p-3 bg-zinc-950 border border-blue-900/50 rounded-xl">
+                <div class="text-xs uppercase tracking-wider text-blue-400 font-medium mb-1">Critical Operational Zones</div>
+                <div class="text-sm text-blue-300 flex flex-wrap gap-1">
+                    {% for zone in model.critical_zones %}
+                    <span class="px-2 py-0.5 bg-blue-900/30 rounded text-xs">{{ zone }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% if model.critical_assets %}
+            <div class="p-3 bg-zinc-950 border border-purple-900/50 rounded-xl">
+                <div class="text-xs uppercase tracking-wider text-purple-400 font-medium mb-1">Critical Assets</div>
+                <div class="text-sm text-purple-300 flex flex-wrap gap-1">
+                    {% for asset in model.critical_assets %}
+                    <span class="px-2 py-0.5 bg-purple-900/30 rounded text-xs">{{ asset }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if model.evidence_summary %}
+    <div class="mb-6 p-4 bg-zinc-950 border border-zinc-800 rounded-xl text-sm">
+        <strong class="text-amber-400">Generation Progress (Verbose Log):</strong>
+        <pre class="mt-2 text-xs whitespace-pre-wrap font-mono bg-black/50 p-2 rounded">{{ model.evidence_summary }}</pre>
+    </div>
+    {% endif %}
+
+    {% if model.applicable_standards %}
+    <div class="mb-6">
+        <div class="font-medium text-sm mb-2 text-zinc-400">Applicable Standards &amp; Guidelines Identified</div>
+        <div class="flex flex-wrap gap-2">
+            {% for std in model.applicable_standards %}
+            <span class="px-3 py-1 bg-zinc-800 text-xs rounded-full">{{ std }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if model.controls_by_standard %}
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold mb-4 text-emerald-400">Controls by Standard</h3>
+        {% for group in model.controls_by_standard %}
+        <div class="mb-6 border border-zinc-800 rounded-2xl overflow-hidden">
+            <div class="bg-zinc-950 px-5 py-3 font-semibold text-sm flex items-center gap-2">
+                <span class="text-amber-400">STANDARD</span> {{ group.standard_name }}
+            </div>
+            <div class="p-4 space-y-3">
+                {% for control in group.controls %}
+                <div class="control-card border border-zinc-700 bg-zinc-950 rounded-xl p-4
+                            {% if control.evidence_basis and control.evidence_basis.strength == 'strong' %}evidence-strong{% elif control.evidence_basis and control.evidence_basis.strength == 'limited' %}evidence-limited{% else %}evidence-moderate{% endif %}">
+                    <div class="font-semibold">{{ control.name }}</div>
+                    <div class="text-xs uppercase tracking-wider mt-0.5 text-emerald-400">{{ control.category }}</div>
+                    {% if control.rationale %}
+                    <div class="mt-2 text-sm"><strong>Rationale:</strong> {{ control.rationale }}</div>
+                    {% endif %}
+                    {% if control.support_for_value_proposition %}
+                    <div class="mt-2 text-sm bg-emerald-950/40 p-2 rounded border border-emerald-900/60">
+                        <strong class="text-emerald-400">Supports Value Proposition:</strong> {{ control.support_for_value_proposition }}
+                    </div>
+                    {% endif %}
+                    {% if control.applies_to_zones or control.applies_to_assets %}
+                    <div class="mt-2 text-xs">
+                        {% if control.applies_to_zones %}<div><strong class="text-blue-400">Zones:</strong> {{ control.applies_to_zones | join(', ') }}</div>{% endif %}
+                        {% if control.applies_to_assets %}<div><strong class="text-purple-400">Assets:</strong> {{ control.applies_to_assets | join(', ') }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if control.evidence_basis %}
+                    <div class="mt-3 text-xs bg-black/40 p-3 rounded">
+                        <div><strong>Sources:</strong> {{ control.evidence_basis.sources | join(', ') }}</div>
+                        <div><strong>Strength:</strong> <span class="font-medium">{{ control.evidence_basis.strength }}</span></div>
+                        {% if control.evidence_basis.falsification_notes %}
+                        <div class="text-amber-300 mt-1"><strong>Falsification / Limitations:</strong> {{ control.evidence_basis.falsification_notes }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if model.domains %}
+    <div class="space-y-8">
+        {% for domain in model.domains %}
+        <div class="border border-zinc-800 rounded-2xl overflow-hidden">
+            <div class="bg-zinc-950 px-5 py-3 font-semibold flex items-center gap-2">
+                <span class="text-emerald-400">DOMAIN</span> {{ domain.name }}
+            </div>
+            <div class="p-5">
+                {% if domain.description %}<p class="text-sm mb-4 text-zinc-400">{{ domain.description }}</p>{% endif %}
+
+                {% for objective in domain.objectives %}
+                <div class="mb-6 last:mb-0">
+                    <div class="font-medium text-lg mb-3">Objective: {{ objective.name }}</div>
+                    {% if objective.description %}<div class="text-sm text-zinc-400 mb-3">{{ objective.description }}</div>{% endif %}
+
+                    <div class="space-y-3">
+                        {% for control in objective.controls %}
+                        <div class="control-card border border-zinc-700 bg-zinc-950 rounded-xl p-4 
+                                    {% if control.evidence_basis and control.evidence_basis.strength == 'strong' %}evidence-strong{% elif control.evidence_basis and control.evidence_basis.strength == 'limited' %}evidence-limited{% else %}evidence-moderate{% endif %}">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="font-semibold">{{ control.name }}</div>
+                                    <div class="text-xs uppercase tracking-wider mt-0.5 text-emerald-400">{{ control.category }}</div>
+                                    
+                                    {% if control.rationale %}
+                                    <div class="mt-2 text-sm"><strong>Rationale:</strong> {{ control.rationale }}</div>
+                                    {% endif %}
+
+                                    {% if control.support_for_value_proposition %}
+                                    <div class="mt-2 text-sm bg-emerald-950/40 p-2 rounded border border-emerald-900/60">
+                                        <strong class="text-emerald-400">Supports Value Proposition:</strong> {{ control.support_for_value_proposition }}
+                                    </div>
+                                    {% endif %}
+
+                                    {% if control.applies_to_zones or control.applies_to_assets %}
+                                    <div class="mt-2 text-xs">
+                                        {% if control.applies_to_zones %}
+                                        <div><strong class="text-blue-400">Zones:</strong> {{ control.applies_to_zones | join(', ') }}</div>
+                                        {% endif %}
+                                        {% if control.applies_to_assets %}
+                                        <div><strong class="text-purple-400">Assets:</strong> {{ control.applies_to_assets | join(', ') }}</div>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+
+                                    {% if control.evidence_basis %}
+                                    <div class="mt-3 text-xs bg-black/40 p-3 rounded">
+                                        <div><strong>Sources:</strong> {{ control.evidence_basis.sources | join(', ') }}</div>
+                                        <div><strong>Strength:</strong> <span class="font-medium">{{ control.evidence_basis.strength }}</span></div>
+                                        {% if control.evidence_basis.falsification_notes %}
+                                        <div class="text-amber-300 mt-1"><strong>Falsification / Limitations:</strong> {{ control.evidence_basis.falsification_notes }}</div>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if control.dependencies and control.dependencies|length > 0 %}
+                            <div class="mt-3 pt-3 border-t border-zinc-800 text-xs">
+                                <span class="font-medium text-zinc-400">Dependencies:</span>
+                                <ul class="list-disc list-inside text-zinc-400 mt-1">
+                                {% for dep in control.dependencies %}
+                                    <li>{{ dep.depends_on_control }} {% if dep.description %}— {{ dep.description }}{% endif %}</li>
+                                {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
